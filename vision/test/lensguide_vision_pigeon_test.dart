@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lensguide_vision/lensguide_vision_pigeon.dart';
 import 'package:lensguide_vision/src/messages.g.dart';
@@ -15,7 +14,7 @@ void main() {
 }
 
 /// Fake implementation of the Pigeon API that provides a pre-set response.
-class FakeLensguideVisionPluginApi implements LensguideVisionPluginApi {
+class FakeLensguideVisionPluginApi extends LensguideVisionPluginApi {
   FakeLensguideVisionPluginApi({required this.platformVersion});
 
   final String platformVersion;
@@ -24,12 +23,4 @@ class FakeLensguideVisionPluginApi implements LensguideVisionPluginApi {
   Future<String> getPlatformVersion() async {
     return platformVersion;
   }
-
-  @override
-  // ignore: non_constant_identifier_names
-  BinaryMessenger? get pigeonVar_binaryMessenger => null;
-
-  @override
-  // ignore: non_constant_identifier_names
-  String get pigeonVar_messageChannelSuffix => '';
 }

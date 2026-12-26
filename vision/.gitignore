@@ -43,3 +43,5 @@ migrate_working_dir/
 *.aab
 *.task
 *.tflite
+/example/assets/
+/evidence/

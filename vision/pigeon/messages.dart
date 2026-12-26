@@ -23,4 +23,27 @@ import 'package:pigeon/pigeon.dart';
 abstract class LensguideVisionPluginApi {
   /// Returns the system version of the host platform.
   String getPlatformVersion();
+
+  @async
+  PoseFrame analyze(Uint8List bytes);
+  @async
+  void release();
+}
+
+class PosePoint {
+  late double x;
+  late double y;
+  late double z;
+  double? visibility;
+  double? presence;
+}
+
+class PoseFrame {
+  late Uint8List preview;
+  late int width;
+  late int height;
+  late List<PosePoint> points;
+  late List<PosePoint> world;
+  late int initUs;
+  late int detectUs;
 }

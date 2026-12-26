@@ -45,7 +45,7 @@ android {
     }
 
     defaultConfig {
-        minSdk = 24
+        minSdk = 28
     }
 
     testOptions {
@@ -72,5 +72,6 @@ kotlin {
 }
 
 dependencies {
+    implementation("com.google.mediapipe:tasks-vision:1.5.0")
     testImplementation("org.jetbrains.kotlin:kotlin-test")
 }
