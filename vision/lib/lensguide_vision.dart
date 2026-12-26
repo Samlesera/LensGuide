@@ -3,7 +3,8 @@ import 'dart:typed_data';
 import 'lensguide_vision_platform_interface.dart';
 import 'src/messages.g.dart';
 
-export 'src/messages.g.dart' show PoseFrame, PosePoint;
+export 'src/messages.g.dart' show PoseFrame, PosePoint, CameraFrame, YuvPlane;
+export 'src/live.dart';
 export 'src/composition.dart';
 export 'src/photo.dart';
 

@@ -29,9 +29,19 @@ class LensguideVisionPlugin : FlutterPlugin, LensguideVisionPluginApi {
         return withContext(current.dispatcher) { current.engine.analyze(bytes) }
     }
 
+    override suspend fun video(frame: CameraFrame): PoseFrame {
+        val current = checkNotNull(session)
+        return withContext(current.dispatcher) { current.engine.video(frame) }
+    }
+
+    override suspend fun closeVideo() {
+        val current = session ?: return
+        withContext(current.dispatcher) { current.engine.closeVideo() }
+    }
+
     override suspend fun release() {
         val current = session ?: return
-        withContext(current.dispatcher) { current.engine.close() }
+        withContext(current.dispatcher) { current.engine.closeImage() }
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {

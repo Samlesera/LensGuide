@@ -319,6 +319,120 @@ data class PoseFrame (
     return "PoseFrame(preview=${preview.contentToString()}, width=$width, height=$height, points=$points, world=$world, initUs=$initUs, detectUs=$detectUs, luma=${luma.contentToString()}, sampleUs=$sampleUs)"
   }
 }
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class YuvPlane (
+  val bytes: ByteArray,
+  val rowStride: Long,
+  val pixelStride: Long
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): YuvPlane {
+      val bytes = pigeonVar_list[0] as ByteArray
+      val rowStride = pigeonVar_list[1] as Long
+      val pixelStride = pigeonVar_list[2] as Long
+      return YuvPlane(bytes, rowStride, pixelStride)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      bytes,
+      rowStride,
+      pixelStride,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as YuvPlane
+    return MessagesPigeonUtils.deepEquals(this.bytes, other.bytes) && MessagesPigeonUtils.deepEquals(this.rowStride, other.rowStride) && MessagesPigeonUtils.deepEquals(this.pixelStride, other.pixelStride)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.bytes)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.rowStride)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.pixelStride)
+    return result
+  }
+  override fun toString(): String {
+    return "YuvPlane(bytes=${bytes.contentToString()}, rowStride=$rowStride, pixelStride=$pixelStride)"
+  }
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class CameraFrame (
+  val width: Long,
+  val height: Long,
+  val rotation: Long,
+  val timestampMs: Long,
+  val planes: List<YuvPlane>,
+  val left: Double,
+  val top: Double,
+  val right: Double,
+  val bottom: Double
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): CameraFrame {
+      val width = pigeonVar_list[0] as Long
+      val height = pigeonVar_list[1] as Long
+      val rotation = pigeonVar_list[2] as Long
+      val timestampMs = pigeonVar_list[3] as Long
+      val planes = pigeonVar_list[4] as List<YuvPlane>
+      val left = pigeonVar_list[5] as Double
+      val top = pigeonVar_list[6] as Double
+      val right = pigeonVar_list[7] as Double
+      val bottom = pigeonVar_list[8] as Double
+      return CameraFrame(width, height, rotation, timestampMs, planes, left, top, right, bottom)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      width,
+      height,
+      rotation,
+      timestampMs,
+      planes,
+      left,
+      top,
+      right,
+      bottom,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as CameraFrame
+    return MessagesPigeonUtils.deepEquals(this.width, other.width) && MessagesPigeonUtils.deepEquals(this.height, other.height) && MessagesPigeonUtils.deepEquals(this.rotation, other.rotation) && MessagesPigeonUtils.deepEquals(this.timestampMs, other.timestampMs) && MessagesPigeonUtils.deepEquals(this.planes, other.planes) && MessagesPigeonUtils.deepEquals(this.left, other.left) && MessagesPigeonUtils.deepEquals(this.top, other.top) && MessagesPigeonUtils.deepEquals(this.right, other.right) && MessagesPigeonUtils.deepEquals(this.bottom, other.bottom)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.width)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.height)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.rotation)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.timestampMs)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.planes)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.left)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.top)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.right)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.bottom)
+    return result
+  }
+  override fun toString(): String {
+    return "CameraFrame(width=$width, height=$height, rotation=$rotation, timestampMs=$timestampMs, planes=$planes, left=$left, top=$top, right=$right, bottom=$bottom)"
+  }
+}
 private open class MessagesPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
@@ -330,6 +444,16 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
       130.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           PoseFrame.fromList(it)
+        }
+      }
+      131.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          YuvPlane.fromList(it)
+        }
+      }
+      132.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          CameraFrame.fromList(it)
         }
       }
       else -> super.readValueOfType(type, buffer)
@@ -345,6 +469,14 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
         stream.write(130)
         writeValue(stream, value.toList())
       }
+      is YuvPlane -> {
+        stream.write(131)
+        writeValue(stream, value.toList())
+      }
+      is CameraFrame -> {
+        stream.write(132)
+        writeValue(stream, value.toList())
+      }
       else -> super.writeValue(stream, value)
     }
   }
@@ -357,6 +489,8 @@ interface LensguideVisionPluginApi {
   fun getPlatformVersion(): String
   suspend fun analyze(bytes: ByteArray): PoseFrame
   suspend fun release()
+  suspend fun video(frame: CameraFrame): PoseFrame
+  suspend fun closeVideo()
 
   companion object {
     /** The codec used by LensguideVisionPluginApi. */
@@ -408,6 +542,43 @@ interface LensguideVisionPluginApi {
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
                 api.release()
+                listOf(null)
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.lensguide_vision.LensguideVisionPluginApi.video$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val frameArg = args[0] as CameraFrame
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.video(frameArg))
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.lensguide_vision.LensguideVisionPluginApi.closeVideo$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                api.closeVideo()
                 listOf(null)
               } catch (exception: Throwable) {
                 MessagesPigeonUtils.wrapError(exception)

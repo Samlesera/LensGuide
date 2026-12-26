@@ -1,3 +1,4 @@
+import 'live_page.dart';
 import 'results.dart';
 
 import 'dart:async';
@@ -169,6 +170,13 @@ class _StudioState extends State<Studio> {
                         ),
                       ),
                     ),
+                  ),
+                ),
+                IconButton(
+                  tooltip: '实时指导',
+                  icon: const Icon(Icons.play_circle_outline),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => const LivePage()),
                   ),
                 ),
                 PopupMenuButton<Feature>(

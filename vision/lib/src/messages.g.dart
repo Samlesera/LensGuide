@@ -247,6 +247,146 @@ class PoseFrame {
   }
 }
 
+class YuvPlane {
+  YuvPlane({
+    required this.bytes,
+    required this.rowStride,
+    required this.pixelStride,
+  });
+
+  Uint8List bytes;
+
+  int rowStride;
+
+  int pixelStride;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      bytes,
+      rowStride,
+      pixelStride,
+    ];
+  }
+
+  Object encode() {
+    return _toList();  }
+
+  static YuvPlane decode(Object result) {
+    result as List<Object?>;
+    return YuvPlane(
+      bytes: result[0]! as Uint8List,
+      rowStride: result[1]! as int,
+      pixelStride: result[2]! as int,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! YuvPlane || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(bytes, other.bytes) && _deepEquals(rowStride, other.rowStride) && _deepEquals(pixelStride, other.pixelStride);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'YuvPlane(bytes: $bytes, rowStride: $rowStride, pixelStride: $pixelStride)';
+  }
+}
+
+class CameraFrame {
+  CameraFrame({
+    required this.width,
+    required this.height,
+    required this.rotation,
+    required this.timestampMs,
+    required this.planes,
+    required this.left,
+    required this.top,
+    required this.right,
+    required this.bottom,
+  });
+
+  int width;
+
+  int height;
+
+  int rotation;
+
+  int timestampMs;
+
+  List<YuvPlane> planes;
+
+  double left;
+
+  double top;
+
+  double right;
+
+  double bottom;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      width,
+      height,
+      rotation,
+      timestampMs,
+      planes,
+      left,
+      top,
+      right,
+      bottom,
+    ];
+  }
+
+  Object encode() {
+    return _toList();  }
+
+  static CameraFrame decode(Object result) {
+    result as List<Object?>;
+    return CameraFrame(
+      width: result[0]! as int,
+      height: result[1]! as int,
+      rotation: result[2]! as int,
+      timestampMs: result[3]! as int,
+      planes: (result[4]! as List<Object?>).cast<YuvPlane>(),
+      left: result[5]! as double,
+      top: result[6]! as double,
+      right: result[7]! as double,
+      bottom: result[8]! as double,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! CameraFrame || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(width, other.width) && _deepEquals(height, other.height) && _deepEquals(rotation, other.rotation) && _deepEquals(timestampMs, other.timestampMs) && _deepEquals(planes, other.planes) && _deepEquals(left, other.left) && _deepEquals(top, other.top) && _deepEquals(right, other.right) && _deepEquals(bottom, other.bottom);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'CameraFrame(width: $width, height: $height, rotation: $rotation, timestampMs: $timestampMs, planes: $planes, left: $left, top: $top, right: $right, bottom: $bottom)';
+  }
+}
+
 
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
@@ -261,6 +401,12 @@ class _PigeonCodec extends StandardMessageCodec {
     }    else if (value is PoseFrame) {
       buffer.putUint8(130);
       writeValue(buffer, value.encode());
+    }    else if (value is YuvPlane) {
+      buffer.putUint8(131);
+      writeValue(buffer, value.encode());
+    }    else if (value is CameraFrame) {
+      buffer.putUint8(132);
+      writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
     }
@@ -273,6 +419,10 @@ class _PigeonCodec extends StandardMessageCodec {
         return PosePoint.decode(readValue(buffer)!);
       case 130:
         return PoseFrame.decode(readValue(buffer)!);
+      case 131:
+        return YuvPlane.decode(readValue(buffer)!);
+      case 132:
+        return CameraFrame.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -335,6 +485,41 @@ class LensguideVisionPluginApi {
 
   Future<void> release() async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.lensguide_vision.LensguideVisionPluginApi.release$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
+  }
+
+  Future<PoseFrame> video(CameraFrame frame) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.lensguide_vision.LensguideVisionPluginApi.video$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[frame]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
+    return pigeonVar_replyValue! as PoseFrame;
+  }
+
+  Future<void> closeVideo() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.lensguide_vision.LensguideVisionPluginApi.closeVideo$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,

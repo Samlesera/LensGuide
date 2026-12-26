@@ -24,17 +24,30 @@ internal object InputPolicy {
 internal class PoseEngine(private val context: Context) {
     private var detector: PoseLandmarker? = null
 
+    private var videoModel: PoseLandmarker? = null
+
+    fun closeVideo() {
+        val old = videoModel
+        videoModel = null
+        old?.close()
+    }
+
     fun close() {
+        closeVideo()
+        closeImage()
+    }
+
+    fun closeImage() {
         val old = detector
         detector = null
         old?.close()
     }
 
-    private fun create(): PoseLandmarker {
+    private fun create(mode: RunningMode): PoseLandmarker {
         val base = BaseOptions.builder().setDelegate(Delegate.CPU)
             .setModelAssetPath("pose_landmarker_lite.task").build()
         val options = PoseLandmarker.PoseLandmarkerOptions.builder()
-            .setBaseOptions(base).setRunningMode(RunningMode.IMAGE)
+            .setBaseOptions(base).setRunningMode(mode)
             .setNumPoses(1).setMinPoseDetectionConfidence(0.5f)
             .setMinPosePresenceConfidence(0.5f).build()
         return PoseLandmarker.createFromOptions(context, options)
@@ -50,21 +63,27 @@ internal class PoseEngine(private val context: Context) {
             decoder.setTargetSize(w, h)
             decoder.setTargetColorSpace(android.graphics.ColorSpace.get(android.graphics.ColorSpace.Named.SRGB))
         }
+        return infer(bitmap, null)
+    }
+
+    fun video(frame: CameraFrame) = infer(Yuv(frame).bitmap(), frame.timestampMs)
+
+    private fun infer(bitmap: Bitmap, timestamp: Long?): PoseFrame {
         try {
             var initUs = 0L
-            val model = detector ?: run {
+            val model = (if(timestamp == null) detector else videoModel) ?: run {
                 val start = System.nanoTime()
-                create().also {
+                create(if(timestamp == null) RunningMode.IMAGE else RunningMode.VIDEO).also {
                     initUs = (System.nanoTime() - start) / 1000
-                    detector = it
+                    if(timestamp == null) detector = it else videoModel = it
                 }
             }
             val preview = ByteArrayOutputStream()
-            check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, preview))
+            if(timestamp == null) check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, preview))
             val image = BitmapImageBuilder(bitmap).build()
             try {
                 val start = System.nanoTime()
-                val result = model.detect(image)
+                val result = if(timestamp == null) model.detect(image) else model.detectForVideo(image, timestamp)
                 val detectUs = (System.nanoTime() - start) / 1000
                 val points = result.landmarks().firstOrNull().orEmpty().map {
                     PosePoint(it.x().toDouble(), it.y().toDouble(), it.z().toDouble(),

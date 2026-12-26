@@ -28,6 +28,10 @@ abstract class LensguideVisionPluginApi {
   PoseFrame analyze(Uint8List bytes);
   @async
   void release();
+  @async
+  PoseFrame video(CameraFrame frame);
+  @async
+  void closeVideo();
 }
 
 class PosePoint {
@@ -48,4 +52,22 @@ class PoseFrame {
   late int detectUs;
   late Uint8List luma;
   late int sampleUs;
+}
+
+class YuvPlane {
+  late Uint8List bytes;
+  late int rowStride;
+  late int pixelStride;
+}
+
+class CameraFrame {
+  late int width;
+  late int height;
+  late int rotation;
+  late int timestampMs;
+  late List<YuvPlane> planes;
+  late double left;
+  late double top;
+  late double right;
+  late double bottom;
 }

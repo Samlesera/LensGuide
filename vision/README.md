@@ -1,4 +1,6 @@
-# LensGuide 端侧单图分析
+# LensGuide 端侧摄影分析
+
+连续相机帧、VIDEO 回放与指导接口见 [实时接入文档](LIVE.md)。以下说明针对原有单图入口。
 
 Android API 28+。插件和示例使用 MediaPipe tasks-vision 1.5.0、CPU、IMAGE、单人。示例不申请相机权限。
 
