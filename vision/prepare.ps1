@@ -24,3 +24,41 @@ try {
         } finally { $g.Dispose(); $canvas.Dispose() }
     }
 } finally { $photo.Dispose() }
+# NASA S63-01755, public domain
+Get-VerifiedAsset 'https://upload.wikimedia.org/wikipedia/commons/8/8f/Gordon_Cooper_posing_in_suit.jpg' 'build/full.jpg' '945BB4FA5B4F0B9C2CE910190BB68B19BB3DFFF695A753F65884CAD8C6B7491F'
+$full=[Drawing.Image]::FromFile("$PSScriptRoot/build/full.jpg")
+$face=[Drawing.Image]::FromFile("$PSScriptRoot/build/astronaut.png")
+try {
+    foreach($i in 4..11){
+        $canvas=[Drawing.Bitmap]::new(640,640)
+        $g=[Drawing.Graphics]::FromImage($canvas)
+        try {
+            $g.Clear([Drawing.Color]::Gray)
+            switch($i){
+                4 { $g.DrawImage($full,84,0,472,640) }
+                5 { $g.DrawImage($full,210,168,220,300) }
+                6 { $g.DrawImage($face,-130,-75,1024,1024) }
+                7 { $g.DrawImage($face,64,128,512,512) }
+                default {
+                    $g.DrawImage($face,0,0,640,640)
+                    if($i -eq 9){
+                        $g.Clear([Drawing.Color]::White)
+                        $g.DrawImage($face,140,160,400,400)
+                    }
+                    $shade=switch($i){
+                        8 { [Drawing.Color]::FromArgb(185,0,0,0) }
+                        9 { [Drawing.Color]::FromArgb(160,0,0,0) }
+                        10 { [Drawing.Color]::FromArgb(220,255,255,255) }
+                        11 { [Drawing.Color]::FromArgb(165,0,0,0) }
+                    }
+                    $brush=[Drawing.SolidBrush]::new($shade)
+                    if($i -eq 9){$g.FillRectangle($brush,140,160,400,400)}
+                    elseif($i -eq 11){$g.FillEllipse($brush,132,0,300,269)}
+                    else{$g.FillRectangle($brush,0,0,640,640)}
+                    $brush.Dispose()
+                }
+            }
+            $canvas.Save("$PSScriptRoot/example/assets/$i.png",[Drawing.Imaging.ImageFormat]::Png)
+        } finally { $g.Dispose(); $canvas.Dispose() }
+    }
+} finally { $full.Dispose(); $face.Dispose() }

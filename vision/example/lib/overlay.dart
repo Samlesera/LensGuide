@@ -2,7 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:lensguide_vision/lensguide_vision.dart';
 
 class Skeleton extends CustomPainter {
-  Skeleton(this.frame);
+  Skeleton(this.frame, this.photo);
+  final Photo? photo;
   final PoseFrame frame;
   static const bones = [
     (0, 1),
@@ -55,6 +56,26 @@ class Skeleton extends CustomPainter {
     for (double y = 0; y < h; y += 9) {
       canvas.drawLine(Offset(w / 2, y), Offset(w / 2, y + 5), pen);
     }
+    final area = photo?.region;
+    final top = photo?.top;
+    pen
+      ..style = PaintingStyle.stroke
+      ..color = Colors.white70;
+    if (area != null) {
+      canvas.drawRect(
+        Rect.fromLTRB(
+          area.left * w,
+          area.top * h,
+          area.right * w,
+          area.bottom * h,
+        ),
+        pen,
+      );
+    }
+    if (top != null && top > 0) {
+      canvas.drawLine(Offset(0, top * h), Offset(w, top * h), pen);
+    }
+    pen.style = PaintingStyle.fill;
     final p = frame.points;
     if (p.length != 33) return;
     Offset at(int i) => Offset(p[i].x * w, p[i].y * h);
@@ -103,5 +124,6 @@ class Skeleton extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(Skeleton oldDelegate) => oldDelegate.frame != frame;
+  bool shouldRepaint(Skeleton oldDelegate) =>
+      oldDelegate.frame != frame || oldDelegate.photo != photo;
 }

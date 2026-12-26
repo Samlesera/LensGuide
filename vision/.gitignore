@@ -45,3 +45,15 @@ migrate_working_dir/
 *.tflite
 /example/assets/
 /evidence/
+*.task.part
+*.tflite.part
+*.jks
+*.keystore
+*.pem
+*.key
+*.p12
+key.properties
+.env.*
+local.properties
+/screenshots/
+/photos/

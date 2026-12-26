@@ -171,6 +171,8 @@ class PoseFrame {
     required this.world,
     required this.initUs,
     required this.detectUs,
+    required this.luma,
+    required this.sampleUs,
   });
 
   Uint8List preview;
@@ -187,6 +189,10 @@ class PoseFrame {
 
   int detectUs;
 
+  Uint8List luma;
+
+  int sampleUs;
+
   List<Object?> _toList() {
     return <Object?>[
       preview,
@@ -196,6 +202,8 @@ class PoseFrame {
       world,
       initUs,
       detectUs,
+      luma,
+      sampleUs,
     ];
   }
 
@@ -212,6 +220,8 @@ class PoseFrame {
       world: (result[4]! as List<Object?>).cast<PosePoint>(),
       initUs: result[5]! as int,
       detectUs: result[6]! as int,
+      luma: result[7]! as Uint8List,
+      sampleUs: result[8]! as int,
     );
   }
 
@@ -224,7 +234,7 @@ class PoseFrame {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(preview, other.preview) && _deepEquals(width, other.width) && _deepEquals(height, other.height) && _deepEquals(points, other.points) && _deepEquals(world, other.world) && _deepEquals(initUs, other.initUs) && _deepEquals(detectUs, other.detectUs);
+    return _deepEquals(preview, other.preview) && _deepEquals(width, other.width) && _deepEquals(height, other.height) && _deepEquals(points, other.points) && _deepEquals(world, other.world) && _deepEquals(initUs, other.initUs) && _deepEquals(detectUs, other.detectUs) && _deepEquals(luma, other.luma) && _deepEquals(sampleUs, other.sampleUs);
   }
 
   @override
@@ -233,7 +243,7 @@ class PoseFrame {
 
   @override
   String toString() {
-    return 'PoseFrame(preview: $preview, width: $width, height: $height, points: $points, world: $world, initUs: $initUs, detectUs: $detectUs)';
+    return 'PoseFrame(preview: $preview, width: $width, height: $height, points: $points, world: $world, initUs: $initUs, detectUs: $detectUs, luma: $luma, sampleUs: $sampleUs)';
   }
 }
 

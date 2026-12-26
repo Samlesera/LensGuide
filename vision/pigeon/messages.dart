@@ -46,4 +46,6 @@ class PoseFrame {
   late List<PosePoint> world;
   late int initUs;
   late int detectUs;
+  late Uint8List luma;
+  late int sampleUs;
 }

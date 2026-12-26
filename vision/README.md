@@ -4,7 +4,8 @@ Android API 28+。插件和示例使用 MediaPipe tasks-vision 1.5.0、CPU、IMA
 
 ## 在 Windows 复现
 
-在 vision 目录启动 PowerShell。准备阶段需要联网及 Windows 的 System.Drawing。
+在 vision 目录启动 PowerShell。准备阶段需要联网、curl.exe 及 Windows 的 System.Drawing。
+已验证 Flutter 3.50.4、Dart 3.14.4、Android SDK 36 和 Android Studio 自带 JBR 25。请将 Flutter bin 和 Android SDK platform-tools 加入当前终端的 PATH。
 `prepare.ps1` 在校验 SHA-256 后移动文件，已有文件通过校验时不下载。
 请先启动 LensGuide_Pixel_8，用 flutter devices 核实设备编号。
 
@@ -51,3 +52,15 @@ flutter run -d emulator-5554
 双肩 11、12 的 x/y 须在 [0,1]，visibility 和 presence 均须在 [0.5,1]。中点 x 小于 0.45 向左，大于 0.55 向右，其余居中。无人或肩部不可靠时方向 none 且提示为空。
 输入损坏时通过平台异常报告。推理由串行后台线程执行，调用方应等待上次完成后再送图。结束时调用实例的 release，下一次调用自动重建。当前接口仅用于静态图。
 
+
+## LG-B-003 单图分析
+
+运行 prepare.ps1 生成全部样例后重新构建。在“更多场景”中选择全身、远景、近景、高留白、暗光、逆光、强光或面部阴影。右上角开关可独立关闭各项结果，不重新触发模型。白色框是面部采样区，白线是估计头顶。手机角度只表示当前设备。
+
+全身素材为 NASA Johnson Space Center 的 Gordon Cooper 肖像 S63-01755，[文件及美国公有领域说明](https://commons.wikimedia.org/wiki/File:Gordon_Cooper_posing_in_suit.jpg)。原图 SHA-256 为 945BB4FA5B4F0B9C2CE910190BB68B19BB3DFFF695A753F65884CAD8C6B7491F。
+4、5 在灰色 640×640 画布缩放全身照。6、7 对 Collins 照片放大裁切或下移。8 至 11 分别叠加黑色、白底加暗人像、白色、局部黑色椭圆，均为人工光照测试。无人图为纯色。请勿将变换样例当作不同拍摄环境的真实照片。
+
+用 Photo.analyze(frame, enabled: {Feature.size, Feature.head, Feature.light}) 复用姿态结果。关闭结果时仍保留原生 64×64 采样，便于随时切换。
+规则见 lib/src/photo.dart。全身估算采用头顶到双踝中点的画高比例，其余合格人像使用双肩水平跨度占画宽的比例。两者不直接比较。头顶取双眼中点向上 0.8 倍眼肩垂直距离，负值表示估计越界。面部亮度仅在有效区域内估计，远景可能只返回全图判断。
+竖屏设备角度流为 EventChannel('lensguide/roll')，单位度，正数左倾。无效姿态返回 null。应用暂停应取消订阅，恢复时再订阅。
+集成测试日志 B3 各列为样例 ID、点数、是否全身、占比、大小、留白、留白分类、全图/面部/背景亮度、光照分类、原生采样、Dart 分析、detect 和总耗时（微秒）。总耗时从提交图片到 Dart 分类完成，不含素材读取和界面渲染。

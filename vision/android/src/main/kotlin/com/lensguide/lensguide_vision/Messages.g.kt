@@ -259,7 +259,9 @@ data class PoseFrame (
   val points: List<PosePoint>,
   val world: List<PosePoint>,
   val initUs: Long,
-  val detectUs: Long
+  val detectUs: Long,
+  val luma: ByteArray,
+  val sampleUs: Long
 )
  {
   companion object {
@@ -271,7 +273,9 @@ data class PoseFrame (
       val world = pigeonVar_list[4] as List<PosePoint>
       val initUs = pigeonVar_list[5] as Long
       val detectUs = pigeonVar_list[6] as Long
-      return PoseFrame(preview, width, height, points, world, initUs, detectUs)
+      val luma = pigeonVar_list[7] as ByteArray
+      val sampleUs = pigeonVar_list[8] as Long
+      return PoseFrame(preview, width, height, points, world, initUs, detectUs, luma, sampleUs)
     }
   }
   fun toList(): List<Any?> {
@@ -283,6 +287,8 @@ data class PoseFrame (
       world,
       initUs,
       detectUs,
+      luma,
+      sampleUs,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -293,7 +299,7 @@ data class PoseFrame (
       return true
     }
     val other = other as PoseFrame
-    return MessagesPigeonUtils.deepEquals(this.preview, other.preview) && MessagesPigeonUtils.deepEquals(this.width, other.width) && MessagesPigeonUtils.deepEquals(this.height, other.height) && MessagesPigeonUtils.deepEquals(this.points, other.points) && MessagesPigeonUtils.deepEquals(this.world, other.world) && MessagesPigeonUtils.deepEquals(this.initUs, other.initUs) && MessagesPigeonUtils.deepEquals(this.detectUs, other.detectUs)
+    return MessagesPigeonUtils.deepEquals(this.preview, other.preview) && MessagesPigeonUtils.deepEquals(this.width, other.width) && MessagesPigeonUtils.deepEquals(this.height, other.height) && MessagesPigeonUtils.deepEquals(this.points, other.points) && MessagesPigeonUtils.deepEquals(this.world, other.world) && MessagesPigeonUtils.deepEquals(this.initUs, other.initUs) && MessagesPigeonUtils.deepEquals(this.detectUs, other.detectUs) && MessagesPigeonUtils.deepEquals(this.luma, other.luma) && MessagesPigeonUtils.deepEquals(this.sampleUs, other.sampleUs)
   }
 
   override fun hashCode(): Int {
@@ -305,10 +311,12 @@ data class PoseFrame (
     result = 31 * result + MessagesPigeonUtils.deepHash(this.world)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.initUs)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.detectUs)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.luma)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.sampleUs)
     return result
   }
   override fun toString(): String {
-    return "PoseFrame(preview=${preview.contentToString()}, width=$width, height=$height, points=$points, world=$world, initUs=$initUs, detectUs=$detectUs)"
+    return "PoseFrame(preview=${preview.contentToString()}, width=$width, height=$height, points=$points, world=$world, initUs=$initUs, detectUs=$detectUs, luma=${luma.contentToString()}, sampleUs=$sampleUs)"
   }
 }
 private open class MessagesPigeonCodec : StandardMessageCodec() {

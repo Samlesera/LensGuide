@@ -1,3 +1,5 @@
+import 'results.dart';
+
 import 'dart:async';
 
 import 'package:file_selector/file_selector.dart';
@@ -33,6 +35,8 @@ class Studio extends StatefulWidget {
 class _StudioState extends State<Studio> {
   final api = LensguideVision();
   PoseFrame? frame;
+  Photo? photo;
+  final enabled = Feature.values.toSet();
   int selected = 1;
   Uint8List? input;
   bool busy = false, overlay = true;
@@ -82,6 +86,7 @@ class _StudioState extends State<Studio> {
       final result = await api.analyze(bytes);
       if (!mounted) return;
       frame = result;
+      photo = Photo.analyze(result, enabled: enabled);
       if (result.initUs > 0) init = result.initUs;
       overlay = true;
     } catch (e) {
@@ -127,7 +132,20 @@ class _StudioState extends State<Studio> {
       Position.missing => '未检测到人物',
       Position.uncertain => '肩部不可靠',
     };
-    const names = ['偏左', '居中', '偏右', '无人'];
+    const names = [
+      '偏左',
+      '居中',
+      '偏右',
+      '无人',
+      '全身',
+      '远景',
+      '近景',
+      '高留白',
+      '暗光',
+      '逆光',
+      '强光',
+      '面部阴影',
+    ];
     return Scaffold(
       body: SafeArea(
         child: ListView(
@@ -137,15 +155,40 @@ class _StudioState extends State<Studio> {
               children: [
                 const Icon(Icons.center_focus_strong, color: teal, size: 30),
                 const SizedBox(width: 8),
-                const Text(
-                  'LensGuide',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 23,
-                    color: ink,
+                const Expanded(
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        'LensGuide',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 23,
+                          color: ink,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-                const Spacer(),
+                PopupMenuButton<Feature>(
+                  icon: const Icon(Icons.tune),
+                  tooltip: '分析开关',
+                  onSelected: (v) => setState(() {
+                    if (!enabled.remove(v)) enabled.add(v);
+                    if (frame != null) {
+                      photo = Photo.analyze(frame!, enabled: enabled);
+                    }
+                  }),
+                  itemBuilder: (_) => [
+                    for (final v in Feature.values)
+                      CheckedPopupMenuItem(
+                        value: v,
+                        checked: enabled.contains(v),
+                        child: Text(['人物占比', '头顶留白', '光照', '当前手机水平'][v.index]),
+                      ),
+                  ],
+                ),
                 TextButton.icon(
                   onPressed: busy ? null : () => run(-1),
                   icon: const Icon(Icons.photo_library_outlined),
@@ -153,18 +196,12 @@ class _StudioState extends State<Studio> {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
             Row(
               children: [
-                const Text(
-                  '单人构图',
-                  style: TextStyle(
-                    color: ink,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const Spacer(),
+                if (enabled.contains(Feature.level))
+                  const Expanded(child: DeviceLevel())
+                else
+                  const Spacer(),
                 TextButton(
                   onPressed: f == null || busy
                       ? null
@@ -194,7 +231,7 @@ class _StudioState extends State<Studio> {
                       )
                     : ConstrainedBox(
                         constraints: BoxConstraints(
-                          maxHeight: MediaQuery.sizeOf(context).height * .48,
+                          maxHeight: MediaQuery.sizeOf(context).height * .36,
                         ),
                         child: Center(
                           heightFactor: 1,
@@ -202,7 +239,9 @@ class _StudioState extends State<Studio> {
                             aspectRatio: f.width / f.height,
                             child: ClipRect(
                               child: CustomPaint(
-                                foregroundPainter: overlay ? Skeleton(f) : null,
+                                foregroundPainter: overlay
+                                    ? Skeleton(f, photo)
+                                    : null,
                                 child: Image.memory(
                                   f.preview,
                                   fit: BoxFit.fill,
@@ -216,14 +255,14 @@ class _StudioState extends State<Studio> {
             ),
             const SizedBox(height: 10),
             const Text(
-              '● 双肩     ◉ 肩中点      ┆ 中心线      ▥ 居中区 45–55%',
+              '● 双肩    ◉ 肩中点    ┆ 中心线    □ 面部    ─ 估计头顶',
               textAlign: TextAlign.center,
               style: TextStyle(color: Color(0xff536d70), fontSize: 12),
             ),
             const SizedBox(height: 18),
             if (!busy && f != null)
               Container(
-                padding: const EdgeInsets.all(18),
+                padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(16),
@@ -265,7 +304,8 @@ class _StudioState extends State<Studio> {
                           style: const TextStyle(fontSize: 16, color: ink),
                         ),
                       ),
-                    const Divider(height: 28),
+                    if (photo != null) Results(photo!, enabled),
+                    const Divider(height: 16),
                     Row(
                       children: [
                         metric('肩中点 X', c.x?.toStringAsFixed(4) ?? '—'),
@@ -277,11 +317,26 @@ class _StudioState extends State<Studio> {
                 ),
               ),
             const SizedBox(height: 20),
-            const Text(
-              '测试样例',
-              style: TextStyle(fontWeight: FontWeight.w600, color: ink),
+            Row(
+              children: [
+                const Text('测试样例'),
+                const Spacer(),
+                PopupMenuButton<int>(
+                  onSelected: (i) => run(i),
+                  enabled: !busy,
+                  itemBuilder: (_) => [
+                    for (int i = 4; i < 12; i++)
+                      PopupMenuItem(value: i, child: Text(names[i])),
+                  ],
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Text(
+                      '${selected >= 4 ? names[selected] : "更多场景"}  ▾',
+                    ),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 8),
             Row(
               children: [
                 for (int i = 0; i < 4; i++)

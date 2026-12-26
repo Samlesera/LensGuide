@@ -10,9 +10,14 @@ class LensguideVisionPlugin : FlutterPlugin, LensguideVisionPluginApi {
         val executor = Executors.newSingleThreadExecutor()
         val dispatcher = executor.asCoroutineDispatcher()
     }
+    private var channel: io.flutter.plugin.common.EventChannel? = null
+    private var level: LevelSensor? = null
     private var session: Session? = null
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
+        level = LevelSensor(binding.applicationContext)
+        channel = io.flutter.plugin.common.EventChannel(binding.binaryMessenger, "lensguide/roll")
+        channel?.setStreamHandler(level)
         session = Session(PoseEngine(binding.applicationContext))
         LensguideVisionPluginApi.setUp(binding.binaryMessenger, this)
     }
@@ -31,6 +36,10 @@ class LensguideVisionPlugin : FlutterPlugin, LensguideVisionPluginApi {
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         LensguideVisionPluginApi.setUp(binding.binaryMessenger, null)
+        channel?.setStreamHandler(null)
+        level?.onCancel(null)
+        level = null
+        channel = null
         session?.let { current ->
             current.executor.execute { current.engine.close() }
             current.dispatcher.close()

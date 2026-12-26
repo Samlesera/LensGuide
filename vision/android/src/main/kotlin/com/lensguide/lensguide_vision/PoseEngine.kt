@@ -74,8 +74,19 @@ internal class PoseEngine(private val context: Context) {
                     PosePoint(it.x().toDouble(), it.y().toDouble(), it.z().toDouble(),
                         it.visibility().orElse(null)?.toDouble(), it.presence().orElse(null)?.toDouble())
                 }
+                val tick = System.nanoTime()
+                val grid = Bitmap.createScaledBitmap(bitmap, 64, 64, true)
+                val pixels = IntArray(4096)
+                grid.getPixels(pixels, 0, 64, 0, 0, 64, 64)
+                if (grid !== bitmap) grid.recycle()
+                val luma = ByteArray(4096) {
+                    val c = pixels[it]
+                    ((77 * ((c shr 16) and 255) + 150 * ((c shr 8) and 255) +
+                        29 * (c and 255)) shr 8).toByte()
+                }
+                val sampleUs = (System.nanoTime() - tick) / 1000
                 return PoseFrame(preview.toByteArray(), bitmap.width.toLong(), bitmap.height.toLong(),
-                    points, world, initUs, detectUs)
+                    points, world, initUs, detectUs, luma, sampleUs)
             } finally { image.close() }
         } finally { bitmap.recycle() }
     }

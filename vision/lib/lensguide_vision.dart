@@ -5,6 +5,7 @@ import 'src/messages.g.dart';
 
 export 'src/messages.g.dart' show PoseFrame, PosePoint;
 export 'src/composition.dart';
+export 'src/photo.dart';
 
 class LensguideVision {
   final _api = LensguideVisionPluginApi();
